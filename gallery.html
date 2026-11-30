@@ -57,17 +57,18 @@
       <h2>Oadby Hillwalking Club</h2>
       <h3>Gallery</h3>
     </section>
-<section class="gallery">
-  <h2>Walk Gallery</h2>
-  <p>Photos from our recent walks across the Peak District, Cotswolds and beyond.</p>
-  <div class="gallery-grid" id="gallery"></div>
-</section>
 
-</div>
+    <section class="gallery">
+      <button class="album-back" id="albumBack" type="button" hidden>&larr; All walks</button>
+      <h2 id="galleryTitle">Walk Gallery</h2>
+      <p id="gallerySubtitle">Choose a walk to see its photos.</p>
+      <div class="album-grid" id="albums"></div>
+      <div class="gallery-grid" id="gallery" hidden></div>
+    </section>
 
-<!-- Lightbox overlay -->
-
+  </div>
 </main>
+
 <div id="lightbox" class="lightbox">
   <span class="close">&times;</span>
   <img class="lightbox-img" src="" alt="">
@@ -104,55 +105,152 @@ document.querySelectorAll('.main-nav > ul > li > a').forEach(a => {
     }
   });
 });
-const gallery = document.getElementById("gallery");
-const totalImages = 157;
-// store items as objects so we can support both images and videos
-const items = [];
 
-const firstImg = { src: "images/WhatsApp Image 2026-03-27 at 11.13.43.jpeg", type: 'image', alt: 'Gallery image 1' };
-items.push(firstImg);
+// =====================================================================
+// ALBUMS  -  edit this section to add a walk's photos
+// ---------------------------------------------------------------------
+// Photos are named  images/image  (N).jpg  (note the two spaces).
+// To add a walk, add an entry to ALBUMS with the photo numbers it uses
+// (photos: [from, to]) and/or extra files (files: [...]).
+// Any numbered photo NOT claimed by an album below goes into
+// "Earlier walks" automatically. If you upload new photos, raise
+// TOTAL_IMAGES to the highest number.
+// =====================================================================
+const TOTAL_IMAGES = 158;
+const numbered = n => ({ src: `images/image  (${n}).jpg`, type: 'image' });
+const video = (src) => ({ src, type: 'video' });
 
-function createGalleryItem(item, index){
+const ALBUMS = [
+  {
+    id: 'longshaw-nov-2026',
+    title: 'Longshaw (Peak District)',
+    date: 'Sunday 1st November 2026',
+    photos: [154, 158],            // e.g. [150, 157] once you know which numbers belong here
+    files: [ video('images/Longshaw (Peak District)_Nov26.mp4') ]
+  }
+  // { id: 'example-walk', title: 'Walk name', date: 'Date', photos: [120, 135], files: [] },
+];
+
+const EARLIER = {
+  id: 'earlier-walks',
+  title: 'Earlier walks',
+  date: 'Photos from our recent walks across the Peak District, Cotswolds and beyond',
+  files: [
+    { src: 'images/WhatsApp Image 2026-03-27 at 11.13.43.jpeg', type: 'image' },
+  ],
+  videos: [ video('images/image  (1).mp4'), video('images/image  (2).mp4'), video('images/new vid.mp4') ]
+};
+
+function buildAlbums() {
+  const claimed = new Set();
+  const albums = ALBUMS.map(a => {
+    const items = [];
+    if (a.photos && a.photos.length === 2) {
+      for (let n = a.photos[1]; n >= a.photos[0]; n--) { items.push(numbered(n)); claimed.add(n); }
+    }
+    (a.files || []).forEach(f => items.push(f));
+    return { id: a.id, title: a.title, date: a.date, items };
+  });
+  const earlierItems = EARLIER.files.slice();
+  for (let n = TOTAL_IMAGES; n >= 1; n--) if (!claimed.has(n)) earlierItems.push(numbered(n));
+  EARLIER.videos.forEach(v => earlierItems.push(v));
+  albums.push({ id: EARLIER.id, title: EARLIER.title, date: EARLIER.date, items: earlierItems });
+  return albums.filter(a => a.items.length);
+}
+const albums = buildAlbums();
+
+const albumsEl = document.getElementById('albums');
+const gallery = document.getElementById('gallery');
+const titleEl = document.getElementById('galleryTitle');
+const subtitleEl = document.getElementById('gallerySubtitle');
+const backBtn = document.getElementById('albumBack');
+let items = [];   // items of the album currently open
+
+function makeThumb(item, index, albumTitle) {
   let el;
-  if(item.type === 'video'){
+  if (item.type === 'video') {
     el = document.createElement('video');
     el.src = item.src;
     el.muted = true;
     el.loop = true;
     el.playsInline = true;
-    el.setAttribute('aria-label', item.alt || 'Gallery video');
+    el.preload = 'metadata';
+    el.setAttribute('aria-label', albumTitle + ' video');
   } else {
     el = document.createElement('img');
     el.src = item.src;
-    el.alt = item.alt || '';
+    el.alt = albumTitle + ' photo ' + (index + 1);
+    el.loading = 'lazy';
   }
   el.classList.add('gallery-thumb');
-  el.addEventListener('click', () => openLightbox(index));  
-  gallery.appendChild(el);
+  el.addEventListener('click', () => openLightbox(index));
+  return el;
 }
 
-// add first item
-createGalleryItem(firstImg, 0);
-
-for(let i = totalImages; i >= 1; i--){
-  const imgSrc = `images/image  (${i}).jpg`;
-  const imgItem = { src: imgSrc, type: 'image', alt: `Gallery image ${totalImages - i + 2}` };
-  items.push(imgItem);
-  createGalleryItem(imgItem, items.length - 1);
+function renderAlbumList() {
+  items = [];
+  albumsEl.innerHTML = '';
+  albums.forEach(a => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'album-card';
+    const first = a.items.find(i => i.type === 'image') || a.items[0];
+    let cover;
+    if (first.type === 'video') {
+      cover = document.createElement('video');
+      cover.src = first.src + '#t=0.5';
+      cover.muted = true;
+      cover.preload = 'metadata';
+      cover.playsInline = true;
+    } else {
+      cover = document.createElement('img');
+      cover.src = first.src;
+      cover.alt = '';
+      cover.loading = 'lazy';
+    }
+    cover.className = 'album-cover';
+    const info = document.createElement('div');
+    info.className = 'album-info';
+    const t = document.createElement('div');
+    t.className = 'album-title';
+    t.textContent = a.title;
+    const m = document.createElement('div');
+    m.className = 'album-meta';
+    const photos = a.items.filter(i => i.type === 'image').length;
+    const vids = a.items.length - photos;
+    m.textContent = photos + (photos === 1 ? ' photo' : ' photos') + (vids ? ' · ' + vids + (vids === 1 ? ' video' : ' videos') : '');
+    info.append(t, m);
+    card.append(cover, info);
+    card.addEventListener('click', () => { location.hash = a.id; });
+    albumsEl.appendChild(card);
+  });
+  gallery.innerHTML = '';
+  gallery.hidden = true;
+  albumsEl.hidden = false;
+  backBtn.hidden = true;
+  titleEl.textContent = 'Walk Gallery';
+  subtitleEl.textContent = 'Choose a walk to see its photos.';
 }
 
-// Explicitly add an MP4 if present (thumbnail will be a muted looping video)
-// This file exists in the repo as images/image (1).mp4
-const mp4Item = { src: 'images/image  (1).mp4', type: 'video', alt: 'Walk video' };
-const mp4Item2 = { src: 'images/image  (2).mp4', type: 'video', alt: 'Walk video 2' };
-const mp4Item3 = { src: 'images/new vid.mp4', type: 'video', alt: 'Walk video 3' };
-const mp4Item4 = { src: 'images/Longshaw (Peak District)_Nov26.mp4', type: 'video', alt: 'Walk video 4' };
-items.push(mp4Item);
-createGalleryItem(mp4Item, items.length - 1);
-items.push(mp4Item2);
-createGalleryItem(mp4Item2, items.length - 1);
-items.push(mp4Item3);
-createGalleryItem(mp4Item3, items.length - 1);
+function renderAlbum(album) {
+  items = album.items;
+  gallery.innerHTML = '';
+  items.forEach((item, i) => gallery.appendChild(makeThumb(item, i, album.title)));
+  albumsEl.hidden = true;
+  gallery.hidden = false;
+  backBtn.hidden = false;
+  titleEl.textContent = album.title;
+  subtitleEl.textContent = album.date;
+  window.scrollTo({ top: 0 });
+}
+
+function route() {
+  const id = location.hash.replace('#', '');
+  const album = albums.find(a => a.id === id);
+  if (album) renderAlbum(album); else renderAlbumList();
+}
+backBtn.addEventListener('click', () => { location.hash = ''; history.replaceState(null, '', location.pathname); route(); });
+window.addEventListener('hashchange', route);
 
 // Lightbox elements
 const lightbox = document.getElementById("lightbox");
@@ -166,10 +264,15 @@ let currentIndex = 0;
 
 function openLightbox(index) {
   currentIndex = index;
+  // Only fade the dark backdrop in when the lightbox first opens. Restarting it
+  // on every next/prev made the whole overlay go transparent, flashing the bright page.
+  const alreadyOpen = lightbox.style.display === "flex";
   lightbox.style.display = "flex";
-  lightbox.classList.remove('is-open');
-  void lightbox.offsetWidth; // force reflow so the animation restarts reliably
-  lightbox.classList.add('is-open');
+  if (!alreadyOpen) {
+    lightbox.classList.remove('is-open');
+    void lightbox.offsetWidth; // force reflow so the animation restarts reliably
+    lightbox.classList.add('is-open');
+  }
 
   const item = items[currentIndex];
   lightboxImg.style.display = 'none';
@@ -224,6 +327,8 @@ document.addEventListener("keydown", e => {
   }
 });
 
+
+route();
 </script>
 </body>
 </html>
