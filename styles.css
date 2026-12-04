@@ -915,3 +915,19 @@ body::before {
 
 /* Make the hidden attribute win over display rules (back button, album/photo grids) */
 .gallery [hidden] { display: none !important; }
+
+/* ===== Text pages: membership, safeguarding, essential info, club info =====
+   The global reset removes all default margins, so these pages (which use
+   plain headings/paragraphs) had no spacing. Add class="copy" to the main
+   <section> of a page to give it the same rhythm as the Walks & News pages. */
+.copy h1,
+.copy h2,
+.copy h3 { line-height: 1.3; margin: 2rem 0 0.6rem; }
+.copy > :first-child { margin-top: 0; }
+.copy p { margin: 0 0 1rem; }
+.copy ul { margin: 0 0 1rem; padding-left: 1.5rem; }
+.copy li { margin-bottom: 0.4rem; text-align: left; }
+.copy .link-block,
+.copy .fee-block { margin: 1.75rem 0; }
+.copy .fee-block { line-height: 1.7; }
+.copy .link-block a { font-weight: 700; }
