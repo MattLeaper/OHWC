@@ -931,3 +931,12 @@ body::before {
 .copy .fee-block { margin: 1.75rem 0; }
 .copy .fee-block { line-height: 1.7; }
 .copy .link-block a { font-weight: 700; }
+
+/* ===== Members area: "Important Information" tab ===== */
+#panel-important p { margin: 0 0 1.25rem; }
+#panel-important ul.news-list {
+  list-style: disc inside;   /* bullets line up with the left edge of the text above */
+  padding-left: 0;
+  margin: 0 0 1rem;
+}
+#panel-important ul.news-list li { margin-bottom: 0.5rem; text-align: left; }
