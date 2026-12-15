@@ -117,11 +117,20 @@ document.querySelectorAll('.main-nav > ul > li > a').forEach(a => {
 // "Earlier walks" automatically. If you upload new photos, raise
 // TOTAL_IMAGES to the highest number.
 // =====================================================================
-const TOTAL_IMAGES = 155;
+const TOTAL_IMAGES = 162;
 const numbered = n => ({ src: `images/image  (${n}).jpg`, type: 'image' });
 const video = (src) => ({ src, type: 'video' });
 
 const ALBUMS = [
+    {
+    id: 'biggin-dec-2026',
+    title: 'Biggin (Peak District)',
+    date: 'Sunday 6th December 2026',
+    photos: [156, 162],
+    files: [ video('images/Biggin_06.12.26.mp4') ]            // e.g. [150, 157
+
+
+  },
   {
     id: 'longshaw-nov-2026',
     title: 'Longshaw (Peak District)',
@@ -129,6 +138,7 @@ const ALBUMS = [
     photos: [151, 155],            // e.g. [150, 157] once you know which numbers belong here
     files: [ video('images/Longshaw (Peak District)_Nov26.mp4') ]
   }
+  
   // { id: 'example-walk', title: 'Walk name', date: 'Date', photos: [120, 135], files: [] },
 ];
 
